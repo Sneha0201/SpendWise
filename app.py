@@ -1,6 +1,22 @@
 from flask import Flask, render_template, request
+import sqlite3
 
 app = Flask(__name__)
+
+def create_table():
+    conn = sqlite3.connect('spendwise.db')
+
+    conn.execute('''
+        CREATE TABLE IF NOT EXISTS expenses (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            expense_name TEXT,
+            amount REAL,
+            category TEXT
+        )
+    ''')
+
+    conn.commit()
+    conn.close()
 
 @app.route('/')
 def home():
@@ -18,4 +34,5 @@ def expenses():
     return render_template('expenses.html')
 
 if __name__ == '__main__':
+    create_table()
     app.run(debug=True)
