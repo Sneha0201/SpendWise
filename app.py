@@ -29,9 +29,25 @@ def expenses():
         amount = request.form['amount']
         category = request.form['category']
 
-        print(expense_name, amount, category)
+        conn = sqlite3.connect('spendwise.db')
+        cursor = conn.cursor()
+
+        cursor.execute(
+            "INSERT INTO expenses (expense_name, amount, category) VALUES (?, ?, ?)", (expense_name, amount, category)
+        )
+
+        conn.commit()
+        conn.close()
+
+    conn = sqlite3.connect('spendwise.db')
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT * FROM expenses")
+    all_expenses = cursor.fetchall()
+
+    conn.close()
     
-    return render_template('expenses.html')
+    return render_template('expenses.html', expenses=all_expenses)
 
 if __name__ == '__main__':
     create_table()
