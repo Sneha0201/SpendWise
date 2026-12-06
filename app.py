@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect
 import sqlite3
 
 app = Flask(__name__)
@@ -48,6 +48,18 @@ def expenses():
     conn.close()
     
     return render_template('expenses.html', expenses=all_expenses)
+
+@app.route('/delete_expenses/<int:expense_id>', methods=['POST'])
+def delete_expense(expense_id):
+    conn = sqlite3.connect('spendwise.db')
+    cursor = conn.cursor()
+
+    cursor.execute("DELETE FROM expenses WHERE id = ?", (expense_id,))
+
+    conn.commit()
+    conn.close()
+
+    return redirect('/expenses')
 
 if __name__ == '__main__':
     create_table()
