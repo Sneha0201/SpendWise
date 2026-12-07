@@ -20,7 +20,33 @@ def create_table():
 
 @app.route('/')
 def home():
-    return render_template('index.html')
+    conn = sqlite3.connect('spendwise.db')
+    cursor = conn.cursor()
+
+    # Calculate total expenses
+    cursor.execute("SELECT COALESCE(SUM(amount), 0) FROM expenses")
+    total_expenses = cursor.fetchone()[0]
+
+    # Count total transactions
+    cursor.execute("SELECT COUNT(*) FROM expenses")
+    total_transactions = cursor.fetchone()[0]
+
+    # Calculate spending by category
+    cursor.execute("""
+        SELECT category, SUM(amount)
+        FROM expenses
+        GROUP BY category
+    """)
+    category_totals = cursor.fetchall()
+
+    conn.close()
+
+    return render_template(
+        'index.html',
+        total_expenses=total_expenses,
+        total_transactions=total_transactions,
+        category_totals=category_totals
+    )
 
 @app.route('/expenses', methods=['GET', 'POST'])
 def expenses():
