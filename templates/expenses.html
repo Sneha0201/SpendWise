@@ -78,6 +78,25 @@
 
             <h3 class="mb-3">Expense History</h3>
 
+            <form action="/expenses" method="GET" class="row g-2 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label">Filter by Month</label>
+                    <input type="month" name="month" class="form-control">
+                </div>
+                
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary">
+                        Apply Filter
+                    </button>
+                </div>
+
+                <div class="col-md-3 d-flex align-items-end">
+                    <a href="/expenses" class="btn btn-secondary">
+                        Show All
+                    </a>
+                </div>
+            </form>
+
             <div class="table-responsive">
 
                 <table class="table table-bordered table-striped">
@@ -88,6 +107,7 @@
                             <th>Expense Name</th>
                             <th>Amount</th>
                             <th>Category</th>
+                            <th>Date</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -100,6 +120,7 @@
                             <td>{{ expense[1] }}</td>
                             <td>{{ expense[2] }}</td>
                             <td>{{ expense[3] }}</td>
+                            <td>{{ expense[4] if expense|length > 4 and expense[4] else 'N/A' }}</td>
                             <td>
                                 <form action="/delete_expense/{{ expense[0] }}" method="POST">
                                     <button type="submit" class="btn btn-danger btn-sm">
@@ -111,7 +132,7 @@
 
                         {% else %}
                         <tr>
-                            <td colspan="5" class="text-center">
+                            <td colspan="6" class="text-center">
                                 No expenses added yet.
                             </td>
                         </tr>
