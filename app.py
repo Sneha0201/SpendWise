@@ -66,6 +66,7 @@ def home():
 
 @app.route('/expenses', methods=['GET', 'POST'])
 def expenses():
+    selected_month = request.args.get('month', '')
     if request.method == 'POST':
         expense_name = request.form['expense_name']
         amount = request.form['amount']
@@ -88,12 +89,23 @@ def expenses():
     conn = sqlite3.connect('spendwise.db')
     cursor = conn.cursor()
 
-    cursor.execute("SELECT * FROM expenses")
+    if selected_month:
+        cursor.execute(
+            "SELECT * FROM expenses WHERE expense_date LIKE ? ORDER BY expense_date DESC",
+            (selected_month + '%', )
+        )
+    else:
+        cursor.execute("SELECT * FROM expenses ORDER BY expense_date DESC")
+
     all_expenses = cursor.fetchall()
 
     conn.close()
     
-    return render_template('expenses.html', expenses=all_expenses)
+    return render_template(
+        'expenses.html',
+        expenses=all_expenses,
+        selected_month=selected_month
+    )
 
 @app.route('/delete_expenses/<int:expense_id>', methods=['POST'])
 def delete_expense(expense_id):
