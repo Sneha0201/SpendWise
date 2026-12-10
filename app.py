@@ -39,13 +39,18 @@ def home():
     """)
     category_totals = cursor.fetchall()
 
+    category_labels = [row[0] for row in category_totals]
+    category_amounts = [row[1] for row in category_totals]
+
     conn.close()
 
     return render_template(
         'index.html',
         total_expenses=total_expenses,
         total_transactions=total_transactions,
-        category_totals=category_totals
+        category_totals=category_totals,
+        category_labels=category_labels,
+        category_amounts=category_amounts
     )
 
 @app.route('/expenses', methods=['GET', 'POST'])
