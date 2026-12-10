@@ -70,12 +70,16 @@ def expenses():
         expense_name = request.form['expense_name']
         amount = request.form['amount']
         category = request.form['category']
+        expense_date = request.form['expense_date']
 
         conn = sqlite3.connect('spendwise.db')
         cursor = conn.cursor()
 
         cursor.execute(
-            "INSERT INTO expenses (expense_name, amount, category) VALUES (?, ?, ?)", (expense_name, amount, category)
+            """INSERT INTO expenses
+            (expense_name, amount, category, expense_date)
+            VALUES (?, ?, ?)""",
+            (expense_name, amount, category, expense_date)
         )
 
         conn.commit()
