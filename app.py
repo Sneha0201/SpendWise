@@ -71,7 +71,10 @@ def expenses():
         expense_name = request.form['expense_name']
         amount = request.form['amount']
         category = request.form['category']
-        expense_date = request.form['expense_date']
+        expense_date = request.form.get('expense_date')
+
+        if not expense_date:
+            return "Please select an expense date before submitting.", 400
 
         conn = sqlite3.connect('spendwise.db')
         cursor = conn.cursor()
@@ -79,7 +82,7 @@ def expenses():
         cursor.execute(
             """INSERT INTO expenses
             (expense_name, amount, category, expense_date)
-            VALUES (?, ?, ?)""",
+            VALUES (?, ?, ?, ?)""",
             (expense_name, amount, category, expense_date)
         )
 
@@ -107,7 +110,7 @@ def expenses():
         selected_month=selected_month
     )
 
-@app.route('/delete_expenses/<int:expense_id>', methods=['POST'])
+@app.route('/delete_expense/<int:expense_id>', methods=['POST'])
 def delete_expense(expense_id):
     conn = sqlite3.connect('spendwise.db')
     cursor = conn.cursor()
