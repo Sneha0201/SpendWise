@@ -5,15 +5,26 @@ app = Flask(__name__)
 
 def create_table():
     conn = sqlite3.connect('spendwise.db')
+    cursor = conn.cursor()
 
     conn.execute('''
         CREATE TABLE IF NOT EXISTS expenses (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            expense_name TEXT,
-            amount REAL,
-            category TEXT
+            expense_name TEXT NOT NULL,
+            amount REAL NOT NULL,
+            category TEXT NOT NULL,
+            expense_date TEXT
         )
     ''')
+
+    # Add date column to an existing database if needed
+    cursor.execute("PRAGMA table_info(expenses)")
+    columns = [column[1] for column in cursor.fetchall()]
+
+    if 'expense_date' not in columns:
+        cursor.execute(
+            "ALTER TABLE expenses ADD COLUMN expense_date TEXT"
+        )
 
     conn.commit()
     conn.close()
