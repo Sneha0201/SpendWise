@@ -110,6 +110,44 @@ def expenses():
         selected_month=selected_month
     )
 
+@app.route('/edit_expense/<int:expense_id>', methods=['GET', 'POST'])
+def edit_expense(expense_id):
+
+    conn = sqlite3.connect('spendwise.db')
+    cursor = conn.cursor()
+
+    if request.method == 'POST':
+        expense_name = request.form['expense_name']
+        amount = request.form['amount']
+        category = request.form['category']
+        expense_date = request.form['expense_date']
+
+        cursor.execute("""
+            UPDATE expenses
+            SET expense_name = ?,
+            amount = ?,
+            category = ?,
+            expense_date = ?
+            WHERE id = ?
+            """, (expense_name, amount, category, expense_date, expense_id)
+        )
+
+        conn.commit()
+        conn.close()
+
+        return redirect('/expenses')
+
+    cursor.execute(
+        "SELECT * FROM expenses WHERE id = ?", (expense_id,)
+    )
+    expense = cursor.fetchone()
+    conn.close()
+
+    if expense is None:
+        return "Expense not found", 404
+
+    return render_template('edit_expense.html', expense=expense)
+ 
 @app.route('/delete_expense/<int:expense_id>', methods=['POST'])
 def delete_expense(expense_id):
     conn = sqlite3.connect('spendwise.db')
