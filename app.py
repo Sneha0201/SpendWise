@@ -140,6 +140,15 @@ def create_table():
             "ALTER TABLE expenses ADD COLUMN expense_date TEXT"
         )
 
+    # Add user_id column to existing table
+    cursor.execute("PRAGMA table_info(expenses)")
+    columns = [column[1] for column in cursor.fetchall()]
+
+    if 'user_id' not in columns:
+        cursor.execute(
+            "ALTER TABLE expenses ADD COLUMN user_id INTEGER REFERENCES users(id)"
+        )
+
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS users(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -206,9 +215,9 @@ def expenses():
 
         cursor.execute(
             """INSERT INTO expenses
-            (expense_name, amount, category, expense_date)
-            VALUES (?, ?, ?, ?)""",
-            (expense_name, amount, category, expense_date)
+            (expense_name, amount, category, expense_date, user_id)
+            VALUES (?, ?, ?, ?, ?)""",
+            (expense_name, amount, category, expense_date, current_user.id)
         )
 
         conn.commit()
@@ -219,11 +228,11 @@ def expenses():
 
     if selected_month:
         cursor.execute(
-            "SELECT * FROM expenses WHERE expense_date LIKE ? ORDER BY expense_date DESC",
-            (selected_month + '%', )
+            """SELECT * FROM expenses WHERE expense_date LIKE ? AND user_id = ? ORDER BY expense_date DESC""",
+            (selected_month + '%', current_user.id)
         )
     else:
-        cursor.execute("SELECT * FROM expenses ORDER BY expense_date DESC")
+        cursor.execute("""SELECT * FROM expenses WHERE user_id = ? ORDER BY expense_date DESC""", (current_user.id))
 
     all_expenses = cursor.fetchall()
 
@@ -254,8 +263,8 @@ def edit_expense(expense_id):
             amount = ?,
             category = ?,
             expense_date = ?
-            WHERE id = ?
-            """, (expense_name, amount, category, expense_date, expense_id)
+            WHERE id = ? AND user_id = ?
+            """, (expense_name, amount, category, expense_date, expense_id, current_user.id)
         )
 
         conn.commit()
@@ -264,7 +273,7 @@ def edit_expense(expense_id):
         return redirect('/expenses')
 
     cursor.execute(
-        "SELECT * FROM expenses WHERE id = ?", (expense_id,)
+        "SELECT * FROM expenses WHERE id = ? AND user_id = ?", (expense_id, current_user.id)
     )
     expense = cursor.fetchone()
     conn.close()
