@@ -122,6 +122,7 @@
                             <td>{{ expense[3] }}</td>
                             <td>{{ expense[4] if expense|length > 4 and expense[4] else 'N/A' }}</td>
                             <td>
+                                <a href="/edit_expense/{{ expense[0] }}" class="btn btn-warning btn-sm mb-1">Edit</a>
                                 <form action="/delete_expense/{{ expense[0] }}" method="POST">
                                     <button type="submit" class="btn btn-danger btn-sm">
                                         Delete
