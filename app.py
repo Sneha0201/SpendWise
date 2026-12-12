@@ -40,6 +40,45 @@ def load_user(user_id):
 
     return None
 
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+
+    if request.method == 'POST':
+        username = request.form['username']
+        email = request.form['email']
+        password = request.form['password']
+
+        hashed_password = generate_password_hash(password)
+
+        conn = sqlite3.connect('spendwise.db')
+        cursor = conn.cursor()
+
+        cursor.execute(
+            "SELECT id FROM users WHERE username = ? OR email = ?", (username, email)
+        )
+
+        existing_user = cursor.fetchone()
+
+        if existing_user:
+            conn.close()
+            return render_template(
+                'register.html',
+                errot="Username or email already exists."
+            )
+
+        cursor.execute("""
+            INSERT INTO users (username, email, password)
+            VALUES (?, ?, ?)""",
+            (username, email, hashed_password)
+        )
+
+        conn.commit()
+        conn.close()
+
+        return redirect(url_for('login'))
+
+    return render_template('register.html')
+
 def create_table():
     conn = sqlite3.connect('spendwise.db')
     cursor = conn.cursor()
