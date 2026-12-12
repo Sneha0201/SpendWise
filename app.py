@@ -79,6 +79,38 @@ def register():
 
     return render_template('register.html')
 
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+
+    if request.method == 'POST':
+        email = request.form['email']
+        password = request.form['password']
+
+        conn = sqlite3.connect('spendwise.db')
+        cursor = conn.cursor()
+
+        cursor.execute(
+            "SELECT * FROM users WHERE email = ?", (email,)
+        )
+
+        user_data = cursor.fetchone()
+        conn.close()
+
+        if user_data and check_password_hash(user_data[3], password):
+            user = User(
+                user_data[0],
+                user_data[1],
+                user_data[2],
+                user_data[3]
+            )
+
+            login_user(user)
+            return redirect(url_for('home'))
+
+        return render_template('login.html', error="Invalid email or password.")
+
+    return render_template('login.html')
+
 def create_table():
     conn = sqlite3.connect('spendwise.db')
     cursor = conn.cursor()
