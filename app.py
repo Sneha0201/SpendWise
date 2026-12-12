@@ -1,7 +1,44 @@
-from flask import Flask, render_template, request, redirect
+from flask import Flask, render_template, request, redirect, url_for, flash
+from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
 import sqlite3
 
 app = Flask(__name__)
+
+app.config['SECRET_KEY'] = 'spendwise-secret-key-change-this'
+
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = 'login'
+
+class User(UserMixin):
+    def __init__(self, id, username, email, password):
+        self.id = id
+        self.username = username
+        self.email = email
+        self.password = password
+
+@login_manager.user_loader
+def load_user(user_id):
+    conn = sqlite3.connect('spendwise.db')
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT * FROM users WHERE id = ?", (user_id)
+    )
+
+    user_data = cursor.fetchone()
+    conn.close()
+
+    if user_data:
+        return User(
+            user_data[0],
+            user_data[1],
+            user_data[2],
+            user_data[3]
+        )
+
+    return None
 
 def create_table():
     conn = sqlite3.connect('spendwise.db')
