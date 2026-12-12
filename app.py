@@ -153,6 +153,7 @@ def create_table():
     conn.close()
 
 @app.route('/')
+@login_required
 def home():
     conn = sqlite3.connect('spendwise.db')
     cursor = conn.cursor()
@@ -188,6 +189,7 @@ def home():
     )
 
 @app.route('/expenses', methods=['GET', 'POST'])
+@login_required
 def expenses():
     selected_month = request.args.get('month', '')
     if request.method == 'POST':
@@ -234,6 +236,7 @@ def expenses():
     )
 
 @app.route('/edit_expense/<int:expense_id>', methods=['GET', 'POST'])
+@login_required
 def edit_expense(expense_id):
 
     conn = sqlite3.connect('spendwise.db')
@@ -272,6 +275,7 @@ def edit_expense(expense_id):
     return render_template('edit_expense.html', expense=expense)
  
 @app.route('/delete_expense/<int:expense_id>', methods=['POST'])
+@login_required
 def delete_expense(expense_id):
     conn = sqlite3.connect('spendwise.db')
     cursor = conn.cursor()
