@@ -289,7 +289,7 @@ def delete_expense(expense_id):
     conn = sqlite3.connect('spendwise.db')
     cursor = conn.cursor()
 
-    cursor.execute("DELETE FROM expenses WHERE id = ?", (expense_id,))
+    cursor.execute("DELETE FROM expenses WHERE id = ? AND user_id = ?", (expense_id, current_user.id))
 
     conn.commit()
     conn.close()
