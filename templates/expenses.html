@@ -76,7 +76,12 @@
         <!-- Expense History -->
          <div class="card shadow-sm p-4 mt-4 mb-5">
 
-            <h3 class="mb-3">Expense History</h3>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>Expense History</h3>
+                <a href="{{ url_for('export_expenses') }}" class="btn btn-success">
+                    Download CSV
+                </a>
+            </div>
 
             <form action="/expenses" method="GET" class="row g-2 mb-4">
                 <div class="col-md-6">
