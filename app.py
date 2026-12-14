@@ -1,7 +1,8 @@
-from flask import Flask, render_template, request, redirect, url_for, flash
+from flask import Flask, render_template, request, redirect, url_for, flash, Response
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
-import sqlite3
+from io import StringIO
+import csv, sqlite3
 
 app = Flask(__name__)
 
@@ -196,6 +197,36 @@ def home():
         category_totals=category_totals,
         category_labels=category_labels,
         category_amounts=category_amounts
+    )
+
+@app.route('/export_expenses')
+@login_required
+def export_expenses():
+    conn = sqlite3.connect('spendwise.db')
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT expense_name, amount, category, expense_date
+        FROM expenses
+        WHERE user_id = ?
+        ORDER BY expense_date DESC
+    """, (current_user.id,))
+
+    expenses = cursor.fetchall()
+    conn.close()
+
+    output = StringIO()
+    writer = csv.writer(output)
+
+    writer.writerow(['Expense Name', 'Amount', 'Category', 'Date'])
+    writer.writerows(expenses)
+
+    return Response(
+        output.getvalue(),
+        mimetype='text/csv',
+        headers={
+            'Content-Disposition': 'attachment; filename=my_expenses.csv'
+        }
     )
 
 @app.route('/expenses', methods=['GET', 'POST'])
