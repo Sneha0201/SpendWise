@@ -168,19 +168,20 @@ def home():
     cursor = conn.cursor()
 
     # Calculate total expenses
-    cursor.execute("SELECT COALESCE(SUM(amount), 0) FROM expenses")
+    cursor.execute("SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE user_id = ?", (current_user.id,))
     total_expenses = cursor.fetchone()[0]
 
     # Count total transactions
-    cursor.execute("SELECT COUNT(*) FROM expenses")
+    cursor.execute("SELECT COUNT(*) FROM expenses WHERE user_id = ?", (current_user.id,))
     total_transactions = cursor.fetchone()[0]
 
     # Calculate spending by category
     cursor.execute("""
         SELECT category, SUM(amount)
         FROM expenses
+        WHERE user_id = ?
         GROUP BY category
-    """)
+    """, (current_user.id,))
     category_totals = cursor.fetchall()
 
     category_labels = [row[0] for row in category_totals]
@@ -232,7 +233,7 @@ def expenses():
             (selected_month + '%', current_user.id)
         )
     else:
-        cursor.execute("""SELECT * FROM expenses WHERE user_id = ? ORDER BY expense_date DESC""", (current_user.id))
+        cursor.execute("""SELECT * FROM expenses WHERE user_id = ? ORDER BY expense_date DESC""", (current_user.id,))
 
     all_expenses = cursor.fetchall()
 
