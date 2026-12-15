@@ -159,8 +159,54 @@ def create_table():
         )
     ''')
 
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS budgets (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            month TEXT NOT NULL,
+            amount REAL NOT null,
+            UNIQUE(user_id, month)
+        )
+    """)
+
     conn.commit()
     conn.close()
+
+@app.route('/budget', methods=['GET', 'POST'])
+@login_required
+def budget():
+    conn = sqlite3.connect('spendwise.db')
+    cursor = conn.cursor()
+
+    if request.method == 'POST':
+        month = request.form['month']
+        amount = float(request.form['amount'])
+
+        cursor.execute(
+            "SELECT id FROM budgets WHERE user_id = ? AND month = ?", (current_user.id, month)
+        )
+        existing_budget = cursor.fetchone()
+
+        if existing_budget:
+            cursor.execute(
+                "UPDATE budgets SET amount = ? WHERE user_id = ? AND month = ?", (amount, current_user.id, month)
+            )
+        else:
+            cursor.execute(
+                "INSERT INTO budgets (user_id, month, amount) VAlUES (?, ?, ?)", (current_user.id, month, amount)
+            )
+
+        conn.commit()
+        conn.close()
+        return redirect('/budget')
+
+    cursor.execute(
+        "SELECT month, amount FROM budgets WHERE user_id = ? ORDER BY month DESC", (current_user.id,)
+    )
+    all_budgets = cursor.fetchall()
+
+    conn.close()
+    return render_template('budget.html', budgets=all_budgets)
 
 @app.route('/')
 @login_required
