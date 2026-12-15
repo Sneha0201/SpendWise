@@ -200,8 +200,18 @@ def budget():
         conn.close()
         return redirect('/budget')
 
-    cursor.execute(
-        "SELECT month, amount FROM budgets WHERE user_id = ? ORDER BY month DESC", (current_user.id,)
+    cursor.execute("""
+        SELECT 
+        b.month, b.amount 
+        COALESCE(SUM(e.amount), 0) 
+        FROM budgets b 
+        LEFT JOIN expenses e
+        ON substr(e.expense_date, 1, 7) = b.month
+        AND e.user_id = b.user_id
+        WHERE b.user_id = ?
+        GROUP BY b.id
+        ORDER BY b.month DESC
+        """, (current_user.id,)
     )
     all_budgets = cursor.fetchall()
 
