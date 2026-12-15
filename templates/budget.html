@@ -32,6 +32,36 @@
                     </button>
                 </form>
             </div>
+
+            <div class="card shadow-sm p-4 mt-4">
+                <h3 class="mb-3">My Monthly Budgets</h3>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Month</th>
+                                <th>Budget Amount</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for budget in budgets %}
+                            <tr>
+                                <td>{{ budget[0] }}</td>
+                                <td>₹{{ "%.2f"|format(budget[1]) }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="2" class="text-center">
+                                    No Budgets added yet.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     
     </body>
