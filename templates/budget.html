@@ -41,21 +41,34 @@
                         <thead class="table-dark">
                             <tr>
                                 <th>Month</th>
-                                <th>Budget Amount</th>
+                                <th>Budget AMount</th>
+                                <th>Actual Amount</th>
+                                <th>Remaining Status</th>
+                                <th>Budget Status</th>
                             </tr>
                         </thead>
 
                         <tbody>
                             {% for budget in budgets %}
+                            {% set remaining = budget[1] - budget[2] %}
                             <tr>
                                 <td>{{ budget[0] }}</td>
                                 <td>₹{{ "%.2f"|format(budget[1]) }}</td>
+                                <td>₹{{ "%.2f"|format(budget[2]) }}</td>
+                                <td class="{{ 'text-danger' if remaining < 0 else 'text-success' }}">
+                                    ₹{{ "%.2f"|format(remaining) }}
+                                </td>
+                                <td>
+                                    {% if remaining < 0 %}
+                                    <span class="badge bg-danger">Budget Exceeded</span>
+                                    {% else %}
+                                    <span class="badge bg-success">Within Budget</span>
+                                    {% endif %}
+                                </td>
                             </tr>
                             {% else %}
                             <tr>
-                                <td colspan="2" class="text-center">
-                                    No Budgets added yet.
-                                </td>
+                                <td colspan="5" class="text-center">No Budgets added yet.</td>
                             </tr>
                             {% endfor %}
                         </tbody>
