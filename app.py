@@ -202,7 +202,7 @@ def budget():
 
     cursor.execute("""
         SELECT 
-        b.month, b.amount 
+        b.month, b.amount,
         COALESCE(SUM(e.amount), 0) 
         FROM budgets b 
         LEFT JOIN expenses e
