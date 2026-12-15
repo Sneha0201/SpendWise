@@ -64,6 +64,15 @@
                                     {% else %}
                                     <span class="badge bg-success">Within Budget</span>
                                     {% endif %}
+
+                                    {% set percentage = (budget[2] / budget[1] * 100) if budget[1] > 0 else 0 %}
+                                    <div class="progress mt-2" style="height: 12px;">
+                                        <div class="progress-bar {% if percentage > 100 %}bg-danger{% else %} bg-success{% endif %}"
+                                            role="progressbar"
+                                            style="width: {{ [percentage, 100]|min }}%;">
+                                        </div>
+                                    </div>
+                                    <small>{{ "%.1f"|format(percentage) }}% spent</small>
                                 </td>
                             </tr>
                             {% else %}
